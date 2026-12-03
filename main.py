@@ -8,6 +8,10 @@ Gate contract (from the competition kit, program/v1):
 - The text is not only whitespace.
 - The text is a single line (no newline or carriage return characters).
 
+After writing, the file is read back as raw bytes and asserted
+byte-identical to the entry, so a failed or mangled write fails fast
+instead of shipping a bad entry.
+
 Determinism contract:
 - No network, no randomness, no wall clock, no environment input.
 - The output is a fixed constant, so every run produces byte-identical
@@ -32,9 +36,9 @@ def main() -> None:
         f.write(ENTRY)
 
     with open(OUTPUT_PATH, "rb") as f:
-        written = f.read().decode("utf-8")
-    assert written == ENTRY, "written output differs from the entry"
-    assert len(written) == len(ENTRY) == 88, "entry must be 88 characters"
+        written = f.read()
+    assert written == ENTRY.encode("utf-8"), "written bytes differ from the entry"
+    assert len(written) == 88, "entry must be 88 bytes / characters"
 
 
 if __name__ == "__main__":
